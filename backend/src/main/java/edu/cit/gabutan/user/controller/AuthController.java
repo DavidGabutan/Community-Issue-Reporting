@@ -1,12 +1,14 @@
-
 package edu.cit.gabutan.user.controller;
 
 import edu.cit.gabutan.user.dto.AuthResponse;
+import edu.cit.gabutan.user.dto.LoginRequest;
+import edu.cit.gabutan.user.dto.LoginResponse;
 import edu.cit.gabutan.user.dto.RegisterRequest;
 import edu.cit.gabutan.user.service.UserService;
 
 import jakarta.validation.Valid;
-
+import edu.cit.gabutan.user.dto.UserProfileResponse;
+import java.security.Principal;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,7 +30,21 @@ public class AuthController {
         AuthResponse response = userService.register(request);
 
         return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(response);
+            .status(HttpStatus.CREATED)
+            .body(response);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(
+            @Valid @RequestBody LoginRequest request) {
+
+        LoginResponse response = userService.login(request);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<UserProfileResponse> getProfile(Principal principal) {
+    return ResponseEntity.ok(userService.getProfile(principal.getName()));
     }
 }

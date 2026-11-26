@@ -1,0 +1,173 @@
+
+/* Authentication pages */
+
+.auth-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  background: #f4f6f9;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 40px;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+.auth-card h1 {
+  margin: 0 0 10px;
+  color: #172554;
+  font-size: 30px;
+  text-align: center;
+}
+
+.auth-card > p {
+  margin: 0 0 28px;
+  color: #64748b;
+  text-align: center;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.auth-card label {
+  display: block;
+  margin: 16px 0 7px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.auth-card input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e293b;
+  outline: none;
+}
+
+.auth-card input:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.auth-card button {
+  width: 100%;
+  margin-top: 24px;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.auth-card button:hover {
+  background: #1d4ed8;
+}
+
+.auth-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-switch {
+  margin-top: 22px !important;
+  margin-bottom: 0 !important;
+  font-size: 14px !important;
+}
+
+.error-message,
+.success-message {
+  margin: 14px 0;
+  padding: 11px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.error-message {
+  color: #b91c1c;
+  background: #fee2e2;
+}
+
+.success-message {
+  color: #166534;
+  background: #dcfce7;
+}
+
+/* Dashboard */
+
+.dashboard-container {
+  min-height: 100vh;
+  background: #f4f6f9;
+  padding: 30px;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 30px;
+  background: #ffffff;
+  border-radius: 12px;
+}
+
+.dashboard-header h1 {
+  margin: 0;
+  color: #172554;
+  font-size: 24px;
+}
+
+.dashboard-header p {
+  color: #64748b;
+}
+
+.dashboard-header button {
+  padding: 10px 18px;
+  border: none;
+  border-radius: 8px;
+  background: #dc2626;
+  color: white;
+}
+
+.dashboard-content {
+  max-width: 900px;
+  margin: 35px auto;
+}
+
+.profile-card,
+.dashboard-card {
+  margin-top: 20px;
+  padding: 25px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.profile-card h3,
+.dashboard-card h3 {
+  color: #172554;
+}
+
+@media (max-width: 600px) {
+  .auth-card {
+    padding: 28px 22px;
+  }
+
+  .dashboard-container {
+    padding: 15px;
+  }
+
+  .dashboard-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
