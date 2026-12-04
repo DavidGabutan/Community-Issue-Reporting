@@ -5,6 +5,10 @@ import edu.cit.gabutan.user.dto.LoginRequest;
 import edu.cit.gabutan.user.dto.LoginResponse;
 import edu.cit.gabutan.user.dto.RegisterRequest;
 import edu.cit.gabutan.user.service.UserService;
+import edu.cit.gabutan.user.dto.UpdateProfileRequest;
+import edu.cit.gabutan.user.dto.ChangePasswordRequest;
+import edu.cit.gabutan.user.dto.ForgotPasswordRequest;
+import edu.cit.gabutan.user.dto.ResetPasswordRequest;
 
 import jakarta.validation.Valid;
 import edu.cit.gabutan.user.dto.UserProfileResponse;
@@ -47,4 +51,40 @@ public class AuthController {
     public ResponseEntity<UserProfileResponse> getProfile(Principal principal) {
     return ResponseEntity.ok(userService.getProfile(principal.getName()));
     }
+
+    @PutMapping("/me")
+    public ResponseEntity<UserProfileResponse> updateProfile(
+        Principal principal,
+        @Valid @RequestBody UpdateProfileRequest request) {
+    return ResponseEntity.ok(
+        userService.updateProfile(principal.getName(), request));
+    }
+
+    @PutMapping("/change-password")
+    public ResponseEntity<String> changePassword(
+        Principal principal,
+        @Valid @RequestBody ChangePasswordRequest request) {
+    userService.changePassword(principal.getName(), request);
+
+        return ResponseEntity.ok("Password changed successfully.");
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<String> forgotPassword(
+        @Valid @RequestBody ForgotPasswordRequest request) {
+    userService.forgotPassword(request);
+
+    return ResponseEntity.ok("If an account exists for that email, a password reset link will be sent.");
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<String> resetPassword(
+        @Valid @RequestBody ResetPasswordRequest request) {
+        userService.resetPassword(request);
+
+    return ResponseEntity.ok("Password reset successfully. You may now log in.");
+    }
+
+
+
 }
