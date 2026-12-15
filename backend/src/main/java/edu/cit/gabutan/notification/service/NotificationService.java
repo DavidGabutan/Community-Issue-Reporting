@@ -1,5 +1,6 @@
 package edu.cit.gabutan.notification.service;
 
+import edu.cit.gabutan.common.error.ResourceNotFoundException;
 import edu.cit.gabutan.notification.dto.NotificationResponse;
 import edu.cit.gabutan.notification.entity.Notification;
 import edu.cit.gabutan.notification.entity.NotificationChannel;
@@ -77,7 +78,7 @@ public class NotificationService {
         Notification notification = notificationRepository
                 .findById(notificationId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Notification not found."));
+                        new ResourceNotFoundException("Notification not found."));
 
         notification.setDeliveryStatus(NotificationDeliveryStatus.SENT);
         notification.setDeliveredAt(LocalDateTime.now());
@@ -92,7 +93,7 @@ public class NotificationService {
         Notification notification = notificationRepository
                 .findById(notificationId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Notification not found."));
+                        new ResourceNotFoundException("Notification not found."));
 
         notification.setDeliveryStatus(NotificationDeliveryStatus.FAILED);
         notification.setFailureReason(reason);
@@ -182,7 +183,7 @@ public class NotificationService {
     private User findRecipient(String email) {
         return userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("User not found."));
+                        new ResourceNotFoundException("User not found."));
     }
 
     private NotificationResponse toResponse(Notification notification) {

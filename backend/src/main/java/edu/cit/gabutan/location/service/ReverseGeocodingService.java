@@ -2,6 +2,9 @@ package edu.cit.gabutan.location.service;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import edu.cit.gabutan.common.error.ExternalServiceException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -18,6 +21,8 @@ import java.time.Duration;
 
 @Service
 public class ReverseGeocodingService {
+
+    private static final Logger log = LoggerFactory.getLogger(ReverseGeocodingService.class);
 
     @Value("${GOOGLE_MAPS_API_KEY:}")
     private String googleMapsApiKey;
@@ -37,8 +42,9 @@ public class ReverseGeocodingService {
             BigDecimal longitude) {
 
         if (googleMapsApiKey == null || googleMapsApiKey.isBlank()) {
-            throw new IllegalStateException(
-                    "Google Maps backend API key is not configured.");
+            log.error("Google Geocoding API key is not configured.");
+            throw new ExternalServiceException(
+                    "Address lookup is not configured on the server.");
         }
 
         if (latitude == null
@@ -78,10 +84,8 @@ public class ReverseGeocodingService {
             );
 
             if (response.statusCode() != 200) {
-                throw new IllegalStateException(
-                        "Google Geocoding returned HTTP "
-                                + response.statusCode() + "."
-                );
+                log.warn("Google Geocoding returned HTTP {}.", response.statusCode());
+                throw new ExternalServiceException("Google Geocoding request failed.");
             }
 
             JsonNode root = objectMapper.readTree(response.body());
@@ -97,20 +101,22 @@ public class ReverseGeocodingService {
                     .stringValue("");
 
             if (address.isBlank()) {
-                throw new IllegalStateException(
-                        "Google returned no formatted address.");
+                log.warn("Google Geocoding returned a result without a formatted address.");
+                throw new ExternalServiceException("Google Geocoding returned an incomplete response.");
             }
 
             return address;
 
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException(
-                    "Address lookup was interrupted.", ex);
+            log.warn("Google Geocoding request was interrupted.", ex);
+            throw new ExternalServiceException(
+                    "Address lookup is temporarily unavailable.", ex);
 
         } catch (IOException ex) {
-            throw new IllegalStateException(
-                    "Unable to communicate with Google Geocoding.", ex);
+            log.warn("Google Geocoding request failed or timed out.", ex);
+            throw new ExternalServiceException(
+                    "Address lookup is temporarily unavailable.", ex);
         }
     }
 }

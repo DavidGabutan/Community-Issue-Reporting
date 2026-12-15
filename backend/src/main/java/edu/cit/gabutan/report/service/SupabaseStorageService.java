@@ -2,6 +2,9 @@ package edu.cit.gabutan.report.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import edu.cit.gabutan.common.error.ExternalServiceException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.net.URI;
@@ -14,6 +17,8 @@ import java.time.Duration;
 
 @Service
 public class SupabaseStorageService {
+
+    private static final Logger log = LoggerFactory.getLogger(SupabaseStorageService.class);
 
     private final String supabaseUrl;
     private final String serviceRoleKey;
@@ -69,10 +74,8 @@ public class SupabaseStorageService {
             if (response.statusCode() < 200
                     || response.statusCode() >= 300) {
 
-                throw new IllegalStateException(
-                        "Supabase Storage upload failed. HTTP status: "
-                        + response.statusCode()
-                );
+                log.warn("Supabase Storage upload failed with HTTP {}.", response.statusCode());
+                throw new ExternalServiceException("Photo storage upload failed.");
             }
 
             return storagePath;
@@ -80,14 +83,12 @@ public class SupabaseStorageService {
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
 
-            throw new IllegalStateException(
-                    "Storage upload was interrupted.", ex
-            );
+            log.warn("Supabase Storage upload was interrupted.", ex);
+            throw new ExternalServiceException("Photo storage is temporarily unavailable.", ex);
 
         } catch (IOException ex) {
-            throw new IllegalStateException(
-                    "Unable to communicate with Supabase Storage.", ex
-            );
+            log.warn("Supabase Storage upload failed or timed out.", ex);
+            throw new ExternalServiceException("Photo storage is temporarily unavailable.", ex);
         }
     }
 
@@ -120,10 +121,8 @@ public class SupabaseStorageService {
             if (response.statusCode() < 200
                     || response.statusCode() >= 300) {
 
-                throw new IllegalStateException(
-                        "Supabase Storage download failed. HTTP status: "
-                        + response.statusCode()
-                );
+                log.warn("Supabase Storage download failed with HTTP {}.", response.statusCode());
+                throw new ExternalServiceException("Stored photo retrieval failed.");
             }
 
             return response.body();
@@ -131,14 +130,12 @@ public class SupabaseStorageService {
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
 
-            throw new IllegalStateException(
-                    "Storage download was interrupted.", ex
-            );
+            log.warn("Supabase Storage download was interrupted.", ex);
+            throw new ExternalServiceException("Photo storage is temporarily unavailable.", ex);
 
         } catch (IOException ex) {
-            throw new IllegalStateException(
-                    "Unable to retrieve the stored image.", ex
-            );
+            log.warn("Supabase Storage download failed or timed out.", ex);
+            throw new ExternalServiceException("Photo storage is temporarily unavailable.", ex);
         }
     }
 
@@ -179,21 +176,17 @@ public class SupabaseStorageService {
     
             if (response.statusCode() < 200
                     || response.statusCode() >= 300) {
-                throw new IllegalStateException(
-                        "Supabase Storage deletion failed. HTTP status: "
-                        + response.statusCode()
-                );
+                log.warn("Supabase Storage delete failed with HTTP {}.", response.statusCode());
+                throw new ExternalServiceException("Stored photo cleanup failed.");
             }
     
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
-            throw new IllegalStateException(
-                    "Storage deletion was interrupted.", ex
-            );
+            log.warn("Supabase Storage delete was interrupted.", ex);
+            throw new ExternalServiceException("Photo storage cleanup is temporarily unavailable.", ex);
         } catch (IOException ex) {
-            throw new IllegalStateException(
-                    "Unable to delete the stored image.", ex
-            );
+            log.warn("Supabase Storage delete failed or timed out.", ex);
+            throw new ExternalServiceException("Photo storage cleanup is temporarily unavailable.", ex);
         }
     }
 }
