@@ -209,3 +209,23 @@ npm run build
 - The database uses Supabase PostgreSQL.
 - Gmail SMTP is currently used for password reset email delivery. The approved SRS specifies SendGrid, so this substitution should be confirmed with the instructor.
 - Deployment configuration and additional system features remain part of the continuing project development.
+
+## Running Backend Tests
+
+The backend uses Maven and JUnit for automated testing.
+
+1. Open a terminal in the backend directory.
+2. Configure the required environment variables in your `.env` file.
+3. Load the environment variables and run the tests:
+
+```bash
+set -a
+source .env
+set +a
+
+./mvnw test
+```
+
+The test results will be displayed in the terminal. Maven test reports are generated in `backend/target/surefire-reports/`.
+
+The automated tests cover application startup, report validation, authentication, authorization, missing resources, and external integration failure handling.
