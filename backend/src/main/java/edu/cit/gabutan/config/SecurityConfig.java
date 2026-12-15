@@ -22,6 +22,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import java.util.List;
 
@@ -129,5 +131,13 @@ public class SecurityConfig {
             );
 
         return http.build();
+    }
+    @Bean
+    public UserDetailsService jwtOnlyUserDetailsService() {
+        return username -> {
+            throw new UsernameNotFoundException(
+                "Password authentication is disabled. Use JWT authentication."
+            );
+        };
     }
 }
