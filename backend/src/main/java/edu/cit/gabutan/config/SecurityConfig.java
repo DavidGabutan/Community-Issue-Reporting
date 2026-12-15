@@ -2,6 +2,13 @@
 package edu.cit.gabutan.config;
 
 import jakarta.servlet.DispatcherType;
+import edu.cit.gabutan.common.error.ApiErrorResponse;
+import tools.jackson.databind.ObjectMapper;
+import java.time.OffsetDateTime;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -22,9 +29,15 @@ import java.util.List;
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final ObjectMapper objectMapper;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+    @Value("${app.frontend-origin:http://localhost:5173}")
+    private String frontendOrigin;
+
+    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
+                          ObjectMapper objectMapper) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        this.objectMapper = objectMapper;
     }
 
     @Bean
@@ -37,7 +50,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-            List.of("http://localhost:5173")
+            List.of(frontendOrigin)
         );
 
         configuration.setAllowedMethods(
@@ -58,6 +71,18 @@ public class SecurityConfig {
         return source;
     }
 
+    private void writeSecurityError(HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    HttpStatus status,
+                                    String message) throws IOException {
+        response.setStatus(status.value());
+        response.setCharacterEncoding("UTF-8");
+        response.setContentType("application/json");
+        objectMapper.writeValue(response.getWriter(), new ApiErrorResponse(
+                OffsetDateTime.now(), status.value(), status.getReasonPhrase(),
+                message, request.getRequestURI()));
+    }
+
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {
@@ -72,10 +97,12 @@ public class SecurityConfig {
             )
             .exceptionHandling(exception -> exception
                 .authenticationEntryPoint((request, response, authException) ->
-                    response.sendError(HttpStatus.UNAUTHORIZED.value(), "Unauthorized")
+                    writeSecurityError(request, response, HttpStatus.UNAUTHORIZED,
+                            "Authentication is required.")
                 )
                 .accessDeniedHandler((request, response, accessDeniedException) ->
-                    response.sendError(HttpStatus.FORBIDDEN.value(), "Forbidden")
+                    writeSecurityError(request, response, HttpStatus.FORBIDDEN,
+                            "You are not authorized to access this resource.")
                 )
             )
             .authorizeHttpRequests(auth -> auth
