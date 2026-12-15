@@ -1,4 +1,3 @@
-
 package edu.cit.gabutan.user.service;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -38,4 +37,64 @@ public class EmailService {
 
         mailSender.send(message);
     }
+    public void sendReportStatusUpdateEmail(
+        String recipient,
+        String referenceNumber,
+        String reportTitle,
+        String newStatus,
+        String remarks) {
+
+    SimpleMailMessage message = new SimpleMailMessage();
+
+    message.setFrom(senderEmail);
+    message.setTo(recipient);
+    message.setSubject(
+            "Community Issue Reporting - Report Status Update"
+    );
+
+    message.setText(
+        "Hello,\n\n" +
+        "There is an update to your submitted community report.\n\n" +
+        "Report Reference: " + referenceNumber + "\n" +
+        "Report Title: " + reportTitle + "\n" +
+        "New Status: " + newStatus + "\n\n" +
+        "Progress Remarks:\n" +
+        (remarks == null || remarks.isBlank()
+                ? "No additional remarks provided."
+                : remarks) +
+        "\n\n" +
+        "You can log in to the Community Issue Reporting System " +
+        "to track your report.\n\n" +
+        "Community Issue Reporting System"
+        );
+
+        mailSender.send(message);
+    }
+    public void sendReportAssignmentEmail(
+        String recipient,
+        String referenceNumber,
+        String reportTitle,
+        String assignedBy) {
+
+    SimpleMailMessage message = new SimpleMailMessage();
+
+    message.setFrom(senderEmail);
+    message.setTo(recipient);
+    message.setSubject(
+            "Community Issue Reporting - New Report Assignment"
+    );
+
+    message.setText(
+        "Hello,\n\n" +
+        "A community issue report has been assigned to you.\n\n" +
+        "Report Reference: " + referenceNumber + "\n" +
+        "Report Title: " + reportTitle + "\n" +
+        "Assigned By: " + assignedBy + "\n\n" +
+        "Please log in to the Community Issue Reporting System " +
+        "to review the report details and update its progress.\n\n" +
+        "Community Issue Reporting System"
+    );
+
+    mailSender.send(message);
+}
 }
