@@ -1,5 +1,6 @@
 package edu.cit.gabutan.report.service;
 
+import edu.cit.gabutan.common.error.ResourceNotFoundException;
 import edu.cit.gabutan.category.entity.IssueCategory;
 import edu.cit.gabutan.category.repository.IssueCategoryRepository;
 import edu.cit.gabutan.report.dto.CreateReportRequest;
@@ -113,7 +114,7 @@ public class ReportService {
 
         User resident = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("User not found."));
+                        new ResourceNotFoundException("User not found."));
 
         if (resident.getRole() != UserRole.RESIDENT) {
             throw new AccessDeniedException(
@@ -183,7 +184,7 @@ public class ReportService {
 
         User resident = userRepository.findByEmail(email)
             .orElseThrow(() ->
-                    new IllegalArgumentException("User not found."));
+                    new ResourceNotFoundException("User not found."));
 
     if (resident.getRole() != UserRole.RESIDENT) {
         throw new AccessDeniedException(
@@ -231,7 +232,7 @@ public List<ReportListResponse> getAllReportsForStaff(
 
     User staff = userRepository.findByEmail(email)
             .orElseThrow(() ->
-                    new IllegalArgumentException("User not found."));
+                    new ResourceNotFoundException("User not found."));
 
     if (staff.getRole() != UserRole.BARANGAY_PERSONNEL
             && staff.getRole() != UserRole.ADMIN) {
@@ -349,7 +350,7 @@ public SupportingInformationResponse getSupportingInformation(
 
     User resident = userRepository.findByEmail(email)
             .orElseThrow(() ->
-                    new IllegalArgumentException("User not found."));
+                    new ResourceNotFoundException("User not found."));
 
     if (resident.getRole() != UserRole.RESIDENT) {
         throw new AccessDeniedException(
@@ -359,7 +360,7 @@ public SupportingInformationResponse getSupportingInformation(
 
     IssueReport report = reportRepository.findById(reportId)
             .orElseThrow(() ->
-                    new IllegalArgumentException("Report not found."));
+                    new ResourceNotFoundException("Report not found."));
 
     if (!report.getResident().getId().equals(resident.getId())) {
         throw new AccessDeniedException(
@@ -382,7 +383,7 @@ public SupportingInformationResponse addSupportingInformation(
 
     User resident = userRepository.findByEmail(email)
             .orElseThrow(() ->
-                    new IllegalArgumentException("User not found."));
+                    new ResourceNotFoundException("User not found."));
 
     if (resident.getRole() != UserRole.RESIDENT) {
         throw new AccessDeniedException(
@@ -392,7 +393,7 @@ public SupportingInformationResponse addSupportingInformation(
 
     IssueReport report = reportRepository.findById(reportId)
             .orElseThrow(() ->
-                    new IllegalArgumentException("Report not found."));
+                    new ResourceNotFoundException("Report not found."));
 
     if (!report.getResident().getId().equals(resident.getId())) {
         throw new AccessDeniedException(
@@ -428,11 +429,11 @@ public SupportingInformationResponse addSupportingInformation(
 
         User staff = userRepository.findByEmail(email)
             .orElseThrow(() ->
-                    new IllegalArgumentException("User not found."));
+                    new ResourceNotFoundException("User not found."));
 
         IssueReport report = reportRepository.findById(reportId)
             .orElseThrow(() ->
-                    new IllegalArgumentException("Report not found."));
+                    new ResourceNotFoundException("Report not found."));
 
     boolean isAdmin = staff.getRole() == UserRole.ADMIN;
     boolean isBarangayPersonnel =
@@ -487,7 +488,7 @@ public SupportingInformationResponse addSupportingInformation(
 
         User staff = userRepository.findByEmail(email)
             .orElseThrow(() ->
-                    new IllegalArgumentException("User not found."));
+                    new ResourceNotFoundException("User not found."));
 
     if (staff.getRole() != UserRole.BARANGAY_PERSONNEL
             && staff.getRole() != UserRole.ADMIN) {
@@ -497,7 +498,7 @@ public SupportingInformationResponse addSupportingInformation(
 
     IssueReport report = reportRepository.findById(reportId)
             .orElseThrow(() ->
-                    new IllegalArgumentException("Report not found."));
+                    new ResourceNotFoundException("Report not found."));
 
     User maintenancePersonnel = userRepository
             .findById(request.maintenancePersonnelId())
@@ -610,11 +611,11 @@ try {
 
     User staff = userRepository.findByEmail(email)
             .orElseThrow(() ->
-                    new IllegalArgumentException("User not found."));
+                    new ResourceNotFoundException("User not found."));
 
     IssueReport report = reportRepository.findById(reportId)
             .orElseThrow(() ->
-                    new IllegalArgumentException("Report not found."));
+                    new ResourceNotFoundException("Report not found."));
 
     boolean isBarangayPersonnel =
             staff.getRole() == UserRole.BARANGAY_PERSONNEL;
@@ -755,11 +756,11 @@ try {
 
     User user = userRepository.findByEmail(email)
             .orElseThrow(() ->
-                    new IllegalArgumentException("User not found."));
+                    new ResourceNotFoundException("User not found."));
 
     IssueReport report = reportRepository.findById(reportId)
             .orElseThrow(() ->
-                    new IllegalArgumentException("Report not found."));
+                    new ResourceNotFoundException("Report not found."));
 
     boolean isOwner =
             user.getRole() == UserRole.RESIDENT
@@ -799,7 +800,7 @@ try {
 
     User maintenancePersonnel = userRepository.findByEmail(email)
             .orElseThrow(() ->
-                    new IllegalArgumentException("User not found."));
+                    new ResourceNotFoundException("User not found."));
 
     if (maintenancePersonnel.getRole()
             != UserRole.MAINTENANCE_PERSONNEL) {
@@ -838,7 +839,7 @@ try {
 
         User requester = userRepository.findByEmail(email)
             .orElseThrow(() ->
-                    new IllegalArgumentException("User not found."));
+                    new ResourceNotFoundException("User not found."));
 
     if (requester.getRole() != UserRole.BARANGAY_PERSONNEL
             && requester.getRole() != UserRole.ADMIN) {
@@ -862,7 +863,7 @@ try {
 
     User user = userRepository.findByEmail(email)
             .orElseThrow(() ->
-                    new IllegalArgumentException("User not found."));
+                    new ResourceNotFoundException("User not found."));
 
     if (user.getRole() != UserRole.ADMIN
             && user.getRole() != UserRole.BARANGAY_PERSONNEL) {
