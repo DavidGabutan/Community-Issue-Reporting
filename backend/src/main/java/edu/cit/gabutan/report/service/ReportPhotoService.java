@@ -1,5 +1,6 @@
 package edu.cit.gabutan.report.service;
 
+import edu.cit.gabutan.common.error.ResourceNotFoundException;
 import edu.cit.gabutan.report.entity.IssueReport;
 import edu.cit.gabutan.report.entity.ReportPhoto;
 import edu.cit.gabutan.report.repository.ReportPhotoRepository;
@@ -118,11 +119,11 @@ public class ReportPhotoService {
 
         User requester = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("User not found."));
+                        new ResourceNotFoundException("User not found."));
 
         IssueReport report = reportRepository.findById(reportId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Report not found."));
+                        new ResourceNotFoundException("Report not found."));
 
         boolean isResidentOwner =
                 requester.getRole() == UserRole.RESIDENT
