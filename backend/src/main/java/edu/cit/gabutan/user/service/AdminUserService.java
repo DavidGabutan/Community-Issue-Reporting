@@ -1,5 +1,6 @@
 package edu.cit.gabutan.user.service;
 
+import edu.cit.gabutan.common.error.ResourceNotFoundException;
 import edu.cit.gabutan.user.dto.AdminUserResponse;
 import edu.cit.gabutan.user.entity.User;
 import edu.cit.gabutan.user.entity.UserRole;
@@ -26,7 +27,7 @@ public class AdminUserService {
 
         User admin = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("User not found."));
+                        new ResourceNotFoundException("User not found."));
 
         if (admin.getRole() != UserRole.ADMIN) {
             throw new AccessDeniedException(
@@ -52,7 +53,7 @@ public class AdminUserService {
 
     User admin = userRepository.findByEmail(email)
             .orElseThrow(() ->
-                    new IllegalArgumentException("User not found."));
+                    new ResourceNotFoundException("User not found."));
 
     if (admin.getRole() != UserRole.ADMIN) {
         throw new AccessDeniedException(

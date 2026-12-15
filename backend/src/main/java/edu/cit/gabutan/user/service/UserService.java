@@ -1,5 +1,8 @@
 package edu.cit.gabutan.user.service;
 
+import edu.cit.gabutan.common.error.ResourceNotFoundException;
+import edu.cit.gabutan.common.error.ConflictException;
+import org.springframework.security.authentication.BadCredentialsException;
 import edu.cit.gabutan.user.dto.AuthResponse;
 import edu.cit.gabutan.user.dto.LoginRequest;
 import edu.cit.gabutan.user.dto.LoginResponse;
@@ -27,11 +30,15 @@ import java.util.HexFormat;
 import org.springframework.beans.factory.annotation.Value;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserService {
+
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final EmailService emailService;
 
@@ -63,7 +70,7 @@ public class UserService {
         String email = request.email().trim().toLowerCase();
 
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException(
+            throw new ConflictException(
                 "An account with this email already exists."
             );
         }
@@ -90,14 +97,10 @@ public class UserService {
         String email = request.email().trim().toLowerCase();
 
         User user = userRepository.findByEmail(email)
-            .orElseThrow(() -> new IllegalArgumentException(
-                "Invalid email or password."
-            ));
+            .orElseThrow(() -> new BadCredentialsException("Invalid email or password."));
 
         if (!passwordEncoder.matches(request.password(), user.getPassword())) {
-            throw new IllegalArgumentException(
-                "Invalid email or password."
-            );
+            throw new BadCredentialsException("Invalid email or password.");
         }
 
         String token = jwtService.generateToken(
@@ -117,7 +120,7 @@ public class UserService {
 
     public UserProfileResponse getProfile(String email) {
         User user = userRepository.findByEmail(email)
-            .orElseThrow(() -> new IllegalArgumentException("User not found."));
+            .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         return new UserProfileResponse(
             user.getId(),
@@ -134,7 +137,7 @@ public class UserService {
         UpdateProfileRequest request) {
         User user = userRepository.findByEmail(email)
         .orElseThrow(() ->
-            new IllegalArgumentException("User not found.")
+            new ResourceNotFoundException("User not found.")
         );
 
         user.setFullName(request.fullName().trim());
@@ -153,7 +156,7 @@ public class UserService {
     public void changePassword(String email, ChangePasswordRequest request) {
 
         User user = userRepository.findByEmail(email)
-        .orElseThrow(() -> new IllegalArgumentException("User not found."));
+        .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
     if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
         throw new IllegalArgumentException("Current password is incorrect.");
@@ -209,7 +212,13 @@ public class UserService {
     String resetLink = frontendUrl
         + "/reset-password?token=" + rawToken;
 
-    emailService.sendPasswordResetEmail(email, resetLink);
+    try {
+        emailService.sendPasswordResetEmail(email, resetLink);
+    } catch (RuntimeException exception) {
+        // Keep the public response generic and remove a token that cannot be delivered.
+        log.warn("Password reset email could not be delivered; request was not activated.");
+        passwordResetTokenRepository.deleteByEmail(email);
+    }
 }
 
     private String hashResetToken(String token) {
