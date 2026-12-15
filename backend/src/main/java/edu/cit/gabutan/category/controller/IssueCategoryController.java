@@ -1,6 +1,7 @@
 package edu.cit.gabutan.category.controller;
 
 import edu.cit.gabutan.category.dto.CategoryRequest;
+import edu.cit.gabutan.category.dto.CategoryResponse;
 import edu.cit.gabutan.category.dto.CategoryStatusRequest;
 import edu.cit.gabutan.category.entity.IssueCategory;
 import edu.cit.gabutan.category.service.IssueCategoryService;
@@ -26,25 +27,23 @@ public class IssueCategoryController {
 
     // Available categories for report submission
     @GetMapping
-    public ResponseEntity<List<IssueCategory>> getActiveCategories() {
-        return ResponseEntity.ok(
-                categoryService.getActiveCategories()
-        );
+    public ResponseEntity<List<CategoryResponse>> getActiveCategories() {
+        return ResponseEntity.ok(categoryService.getActiveCategories().stream()
+                .map(this::toResponse).toList());
     }
 
     // Admin: retrieve all categories, including inactive ones
     @GetMapping("/admin")
-    public ResponseEntity<List<IssueCategory>> getAllCategories(
+    public ResponseEntity<List<CategoryResponse>> getAllCategories(
             Principal principal) {
 
-        return ResponseEntity.ok(
-                categoryService.getAllCategories(principal.getName())
-        );
+        return ResponseEntity.ok(categoryService.getAllCategories(principal.getName())
+                .stream().map(this::toResponse).toList());
     }
 
     // Admin: create a category
     @PostMapping
-    public ResponseEntity<IssueCategory> createCategory(
+    public ResponseEntity<CategoryResponse> createCategory(
             @Valid @RequestBody CategoryRequest request,
             Principal principal) {
 
@@ -55,38 +54,33 @@ public class IssueCategoryController {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(category);
+                .body(toResponse(category));
     }
 
     // Admin: edit category details
     @PutMapping("/{categoryId}")
-    public ResponseEntity<IssueCategory> updateCategory(
+    public ResponseEntity<CategoryResponse> updateCategory(
             @PathVariable Long categoryId,
             @Valid @RequestBody CategoryRequest request,
             Principal principal) {
 
-        return ResponseEntity.ok(
-                categoryService.updateCategory(
-                        principal.getName(),
-                        categoryId,
-                        request
-                )
-        );
+        return ResponseEntity.ok(toResponse(categoryService.updateCategory(
+                principal.getName(), categoryId, request)));
     }
 
     // Admin: activate or deactivate a category
     @PatchMapping("/{categoryId}/status")
-    public ResponseEntity<IssueCategory> updateCategoryStatus(
+    public ResponseEntity<CategoryResponse> updateCategoryStatus(
             @PathVariable Long categoryId,
             @RequestBody CategoryStatusRequest request,
             Principal principal) {
 
-        return ResponseEntity.ok(
-                categoryService.updateCategoryStatus(
-                        principal.getName(),
-                        categoryId,
-                        request
-                )
-        );
+        return ResponseEntity.ok(toResponse(categoryService.updateCategoryStatus(
+                principal.getName(), categoryId, request)));
+    }
+
+    private CategoryResponse toResponse(IssueCategory category) {
+        return new CategoryResponse(category.getId(), category.getCategoryName(),
+                category.getDescription(), category.isActive(), category.getCreatedAt());
     }
 }

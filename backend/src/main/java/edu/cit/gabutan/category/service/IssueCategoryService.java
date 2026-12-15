@@ -1,5 +1,7 @@
 package edu.cit.gabutan.category.service;
 
+import edu.cit.gabutan.common.error.ResourceNotFoundException;
+import edu.cit.gabutan.common.error.ConflictException;
 import edu.cit.gabutan.category.dto.CategoryRequest;
 import edu.cit.gabutan.category.entity.IssueCategory;
 import edu.cit.gabutan.category.repository.IssueCategoryRepository;
@@ -55,7 +57,7 @@ public class IssueCategoryService {
         String categoryName = request.categoryName().trim();
 
         if (categoryRepository.existsByCategoryNameIgnoreCase(categoryName)) {
-            throw new IllegalArgumentException(
+            throw new ConflictException(
                     "A category with this name already exists."
             );
         }
@@ -84,7 +86,7 @@ public class IssueCategoryService {
 
         IssueCategory category = categoryRepository.findById(categoryId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Category not found."));
+                        new ResourceNotFoundException("Category not found."));
 
         String categoryName = request.categoryName().trim();
 
@@ -93,7 +95,7 @@ public class IssueCategoryService {
                         categoryName,
                         categoryId)) {
 
-            throw new IllegalArgumentException(
+            throw new ConflictException(
                     "Another category already uses this name."
             );
         }
@@ -119,7 +121,7 @@ public class IssueCategoryService {
 
         IssueCategory category = categoryRepository.findById(categoryId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("Category not found."));
+                        new ResourceNotFoundException("Category not found."));
 
         category.setActive(request.active());
 
@@ -131,7 +133,7 @@ public class IssueCategoryService {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("User not found."));
+                        new ResourceNotFoundException("User not found."));
 
         if (user.getRole() != UserRole.ADMIN) {
             throw new AccessDeniedException(
